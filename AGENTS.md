@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to a coding agent when working with code in this repository.
 
 ## Commands
 
@@ -22,28 +22,32 @@ Single script, `bundesanleihen.py`, in three layers:
    rejects unsigned requests with 403. `search()` pages `bond_search`;
    `isin_set()` is a thin helper for "which ISINs match this criterion".
 2. **Bond maths** — `_schedule()`, `yield_to_maturity()`, `months_between()`.
-   Pure functions, no I/O, fully covered by `test_bundesanleihen.py`.
+   Pure functions, no I/O, tested in `test_bundesanleihen.py`.
 3. **Assembly** — `collect()` joins search rows, per-ISIN master data and
    quotes, then `render()`/`main()` handle output.
 
 ## Things that are easy to get wrong
 
-These were all discovered by probing the live API; they are not guessable.
+The API observations below come from earlier live checks.
 
 - **Two API hosts exist.** The site's JS config points at
   `api.live.deutsche-boerse.com/v1`, which rejects non-browser callers with
   `403 Invalid CORS request`. Use `api.boerse-frankfurt.de/v1`. Never send an
   `Origin` header — that alone causes a 403.
-- **Unknown endpoints return `{}` with HTTP 200**, not 404. An empty dict means
-  the path is wrong, not that there is no data.
+- **Unknown endpoints return `{}` with HTTP 200**, not 404. Check the endpoint path when a response is unexpectedly empty.
 - **Concurrency above ~8 workers gets throttled**, and requests then fail
   outright. This matters for correctness, not just speed: a dropped ask lookup
-  silently falls back to the last traded price. Hence `WORKERS`/`RETRIES`.
+  falls back to the last traded price, marked with `~` in the table. Hence `WORKERS`/`RETRIES`.
 - **`termToMaturity*` search filters are the *original* term**, not the
   remaining one, so remaining-maturity filtering must happen client-side.
   `maturityDateMin`/`Max` return HTTP 500.
-- **The search response has no top-level `lastPrice`.** Use
-  `overview.lastPrice` or `lastQuote`.
+- Pair the quote box's `askLimit` with its `timestamp`. For a last trade,
+  use `overview.lastPrice` and `overview.dateTimeLastPrice`. A missing
+  timestamp leaves both `quote_date` and `stale` null in JSON.
+- When some master records are unavailable, list the affected ISINs on stderr
+  and return the partial ranking. If every requested record is unavailable,
+  exit with a failure. An empty search is a successful empty result.
+- Sort by full-precision YTM before applying `--top`. Round for output only.
 - **Master data spells the coupon `cupon`**, and it is `null` for zero-coupon
   paper. `null` is only treated as 0% when the ISIN is confirmed to be in the
   `ZERO_COUPON` set — otherwise the bond is skipped rather than mispriced.

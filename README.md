@@ -6,6 +6,10 @@ optional filter on how long they still run.
 
 Python 3.10+, standard library only. No install step.
 
+## Disclaimer
+
+The author accepts no responsibility for any output this tool produces, in any form, or for any decisions or losses arising from its use. This is not financial advise.
+
 ## Usage
 
 ```bash

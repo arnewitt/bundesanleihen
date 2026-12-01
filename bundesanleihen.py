@@ -385,7 +385,11 @@ def render(bonds: list[dict], want_ask: bool, today: date) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Rank tradable Bundesanleihen by yield to maturity."
+        description="Rank tradable Bundesanleihen by yield to maturity.",
+        epilog=(
+            "The author accepts no responsibility for any output this tool produces, "
+            "in any form, or for any decisions or losses arising from its use."
+        ),
     )
     parser.add_argument(
         "--min-months",
