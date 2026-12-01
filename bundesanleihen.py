@@ -388,7 +388,9 @@ def main(argv: list[str] | None = None) -> int:
         description="Rank tradable Bundesanleihen by yield to maturity.",
         epilog=(
             "The author accepts no responsibility for any output this tool produces, "
-            "in any form, or for any decisions or losses arising from its use."
+            "in any form, or for any decisions or losses arising from its use. "
+            "You use the undocumented Börse Frankfurt endpoint at your own risk. "
+            "You are responsible for checking whether the exchange permits your intended use."
         ),
     )
     parser.add_argument(

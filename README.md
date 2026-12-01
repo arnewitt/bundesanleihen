@@ -10,6 +10,8 @@ Python 3.10+, standard library only. No install step.
 
 The author accepts no responsibility for any output this tool produces, in any form, or for any decisions or losses arising from its use. This is not financial advise.
 
+You use the undocumented Börse Frankfurt endpoint at your own risk. You are responsible for checking whether the exchange permits your intended use.
+
 ## Usage
 
 ```bash
