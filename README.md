@@ -93,10 +93,6 @@ It is undocumented and unversioned, so it may change without notice. Requests
 must carry three signature headers (`Client-Date`, `X-Client-TraceId`,
 `X-Security`); the salt is a public constant in the site's JavaScript bundle.
 
-Yahoo Finance / `yfinance` is **not** usable here: it has no coverage of
-individual German government bond ISINs (`DE0001102606` and friends return
-"No data found"), only aggregate yield indices.
-
 ## Tests
 
 ```bash
