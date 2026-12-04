@@ -4,13 +4,28 @@ A small CLI that lists currently tradable **Bundesanleihen** (bonds issued by th
 Bundesrepublik Deutschland) and ranks them by **yield to maturity**, with an
 optional filter on how long they still run.
 
-Python 3.10+, standard library only. No install step.
+Python 3.10+, standard library only. Runs directly from the checkout, with an
+optional package install for the `bundesanleihen` command.
 
 ## Disclaimer
 
 The author accepts no responsibility for any output this tool produces, in any form, or for any decisions or losses arising from its use. This is not financial advise.
 
 You use the undocumented Börse Frankfurt endpoint at your own risk. You are responsible for checking whether the exchange permits your intended use.
+
+## Optional installation
+
+From the repository root, install in a virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+bundesanleihen --min-months 6 --max-months 24
+```
+
+To build a wheel and source archive in `dist/`, run `python -m pip install build`
+and then `python -m build` in the same environment.
 
 ## Usage
 
