@@ -124,6 +124,28 @@ class TestRanking(unittest.TestCase):
         winner, = json.loads(out.getvalue())
         self.assertEqual((winner["isin"], winner["ytm_percent"]), ("B", 2.1))
 
+    def test_comparison_follows_top_selection(self):
+        with patch.object(cli, "date", wraps=date) as clock, redirect_stdout(io.StringIO()) as out:
+            clock.today.return_value = date(2026, 1, 1)
+            self.assertEqual(cli.main(["--price", "last", "--top", "1"]), 0)
+        header, _, winner, scale = out.getvalue().split("\n\n")[0].splitlines()
+        self.assertIn("Nominal YTM plot", header)
+        self.assertRegex(winner, r"^B +.*=+o +100\.000 +2\.100 +o\.+$")
+        self.assertEqual(scale.split(), ["0", "12", "2.1", "2.2"])
+
+    def test_comparison_scales_signed_nominal_yields_separately_from_linkers(self):
+        bonds = [
+            dict(months_left=12, ytm_percent=0.2, inflation_linked=False),
+            dict(months_left=6, ytm_percent=-0.2, inflation_linked=False),
+            dict(months_left=3, ytm_percent=2.0, inflation_linked=True),
+        ]
+        (high, low, linker), (_, yield_scale) = cli._comparison_columns(bonds)
+        self.assertEqual(high[1], "." * 20 + "o")
+        self.assertEqual(low[1], "o" + "." * 20)
+        self.assertTrue(low[0].startswith("==========o"))
+        self.assertEqual(linker[1], "[real yield]")
+        self.assertEqual(yield_scale.split(), ["-0.2", "0.2"])
+
 
 if __name__ == "__main__":
     unittest.main()

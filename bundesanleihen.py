@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import ssl
 import sys
@@ -322,6 +323,41 @@ def _ask(isin: str) -> tuple[str, dict | None]:
 # --------------------------------------------------------------------------
 
 
+def _comparison_columns(
+    bonds: list[dict],
+) -> tuple[list[tuple[str, str]], tuple[str, str]]:
+    intervals = 20
+    width = intervals + 1
+    months_max = max(1, math.ceil(max((b["months_left"] for b in bonds), default=0)))
+    nominal_yields = [b["ytm_percent"] for b in bonds if not b["inflation_linked"]]
+    # Round the axis out to tenths of a percentage point, even for one yield.
+    yield_min = math.floor(10 * min(nominal_yields, default=0))
+    yield_max = max(yield_min + 1, math.ceil(10 * max(nominal_yields, default=0)))
+
+    plots = []
+    for bond in bonds:
+        months_pos = round(intervals * bond["months_left"] / months_max)
+        maturity_bar = "=" * months_pos + "o" + "." * (intervals - months_pos)
+        if bond["inflation_linked"]:
+            yield_plot = "[real yield]"
+        else:
+            yield_pos = round(
+                intervals * (10 * bond["ytm_percent"] - yield_min)
+                / (yield_max - yield_min)
+            )
+            yield_plot = "." * yield_pos + "o" + "." * (intervals - yield_pos)
+        plots.append((maturity_bar, yield_plot))
+
+    months_end = str(months_max)
+    months_scale = f"{'0':<{width - len(months_end)}}{months_end}"
+    yield_scale = ""
+    if nominal_yields:
+        yield_start = f"{yield_min / 10:.1f}"
+        yield_end = f"{yield_max / 10:.1f}"
+        yield_scale = f"{yield_start:<{width - len(yield_end)}}{yield_end}"
+    return plots, (months_scale, yield_scale)
+
+
 def render(bonds: list[dict], want_ask: bool, today: date) -> str:
     head = (
         "ISIN",
@@ -329,12 +365,15 @@ def render(bonds: list[dict], want_ask: bool, today: date) -> str:
         "Coupon",
         "Maturity",
         "Months",
+        "Maturity bar",
         "Ask" if want_ask else "Price",
         "YTM %",
+        "Nominal YTM plot",
     )
     table = [head]
     fell_back = False
-    for b in bonds:
+    plots, (months_scale, yield_scale) = _comparison_columns(bonds)
+    for b, (maturity_bar, yield_plot) in zip(bonds, plots):
         no_ask = want_ask and b["price_basis"] == "last"
         fell_back = fell_back or no_ask
         table.append(
@@ -347,12 +386,16 @@ def render(bonds: list[dict], want_ask: bool, today: date) -> str:
                 f"{b['coupon']:.3f}",
                 b["maturity"],
                 f"{b['months_left']:.1f}",
+                maturity_bar,
                 f"{b['price']:.3f}",
                 f"{b['ytm_percent']:.3f}",
+                yield_plot,
             )
         )
+    if bonds:
+        table.append(("", "", "", "", "", months_scale, "", "", yield_scale))
     widths = [max(len(r[i]) for r in table) for i in range(len(head))]
-    right = {2, 4, 5, 6}
+    right = {2, 4, 6, 7}
 
     lines = []
     for n, row in enumerate(table):

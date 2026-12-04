@@ -43,17 +43,22 @@ and then `python -m build` in the same environment.
 | `--top N` | how many rows to show (`0` = all, default 15) |
 | `--price ask\|last` | price to buy at; `ask` is the default, see below |
 | `--include-linkers` | also show the 3 inflation-linked Bunds |
-| `--json` | emit JSON instead of a table |
+| `--json` | emit machine-readable JSON |
 
 Example:
 
 ```
-ISIN          Name          Coupon  Maturity    Months      Ask  YTM %
-------------  ------------  ------  ----------  ------  -------  -----
-DE000BU22130  2,5% 26/28     2.500  2028-06-14    22.7   99.395  2.831
-DE000BU22122  2,1% 26/28     2.100  2028-03-15    19.7   98.873  2.808
-DE000BU25000  2,2% 23/28     2.200  2028-04-13    20.6   98.993  2.804
+ISIN          Name        Coupon  Maturity    Months  Maturity bar              Ask  YTM %  Nominal YTM plot
+------------  ----------  ------  ----------  ------  ---------------------  ------  -----  ---------------------
+DE000BU22130  2,5% 26/28   2.500  2028-06-14    22.7  ====================o  99.395  2.831  ......o..............
+DE000BU22122  2,1% 26/28   2.100  2028-03-15    19.7  =================o...  98.873  2.808  ..o..................
+DE000BU25000  2,2% 23/28   2.200  2028-04-13    20.6  ==================o..  98.993  2.804  .o...................
+                                                      0                  23                 2.8               2.9
 ```
+
+Each `o` marks the bond's position on the scale printed below its column.
+The scales fit the bonds shown. Inflation-linked bonds are marked `[real yield]`
+in the yield chart, with their yield figures in the table.
 
 Markers: `*` selected price older than 5 days, `?` price date unavailable, `~` no ask quote so the last price
 was used, `[linker]` inflation-linked.
